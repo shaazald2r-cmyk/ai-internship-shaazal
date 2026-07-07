@@ -1,6 +1,114 @@
-# NCERT-internship-
-# AI Internship - Task 01
+# Titanic Data Analysis — Mini Project
 
-   **Name:** [Your actual name]
-   **Batch:** [Your batch]
-   **Domain:** AI & Software Development
+**PKCERT AI & Software Development Internship — Task 04, Part C**
+
+## 1. Dataset Description
+
+This project uses the well-known **Titanic passenger dataset** (`titanic.csv`),
+which contains information about 891 passengers aboard the RMS Titanic. It is
+commonly used as an introductory dataset for data cleaning, exploratory data
+analysis (EDA), and classification tasks.
+
+**Columns in the raw dataset:**
+
+| Column | Description |
+|---|---|
+| PassengerId | Unique identifier for each passenger |
+| Survived | Survival outcome (0 = No, 1 = Yes) |
+| Pclass | Ticket / passenger class (1 = 1st, 2 = 2nd, 3 = 3rd) |
+| Name | Passenger's full name |
+| Sex | Passenger's sex |
+| Age | Passenger's age in years |
+| SibSp | Number of siblings/spouses aboard |
+| Parch | Number of parents/children aboard |
+| Ticket | Ticket number |
+| Fare | Passenger fare paid |
+| Cabin | Cabin number |
+| Embarked | Port of embarkation (C = Cherbourg, Q = Queenstown, S = Southampton) |
+
+## 2. Data Cleaning Process
+
+The raw dataset had missing values and columns that weren't useful for
+aggregate analysis. The following cleaning steps were applied
+(see `analysis.py`):
+
+1. **Age (177 missing values)** — filled with the **median** age, since
+   median is robust to the outliers present in age distributions.
+2. **Embarked (2 missing values)** — filled with the **mode** (most frequent
+   port), since only 2 values were missing out of 891.
+3. **Cabin (687 missing values, ~77%)** — too sparse to impute reliably, so
+   instead of dropping the information entirely, it was converted into a
+   binary indicator column `Has_Cabin` (1 if a cabin was recorded, 0
+   otherwise), then the original `Cabin` column was dropped.
+4. **Identifier columns dropped** — `PassengerId`, `Name`, and `Ticket` were
+   removed since they are unique identifiers with no predictive/analytical
+   value for this project.
+5. **Duplicate rows removed** — any exact duplicate rows were dropped.
+6. **Engineered features added** — `Family_Size` (SibSp + Parch + 1) and
+   `Is_Alone` (1 if travelling alone) were created to support additional
+   analysis.
+
+The cleaned dataset is saved as `titanic_cleaned.csv`.
+
+## 3. Analysis Performed
+
+Using Pandas, the following analyses were carried out:
+
+- Overall summary statistics (`.describe()`) for numerical and categorical
+  columns.
+- Overall survival rate.
+- Survival rate grouped by **sex**.
+- Survival rate grouped by **passenger class**.
+- Survival rate grouped by **class and sex combined**.
+- Average age compared between survivors and non-survivors.
+- Fare statistics (mean, median, max) by passenger class.
+- Survival rate compared between passengers travelling **alone vs. with
+  family**.
+- Survival rate compared between passengers with a **recorded cabin vs.
+  without**.
+- Survival rate by **port of embarkation**.
+- A full **correlation matrix** across numeric features.
+
+## 4. Key Findings
+
+- **Sex was the strongest single predictor of survival**: women survived at
+  roughly **74%**, compared to about **22%** for men.
+- **Passenger class mattered significantly**: 1st class passengers survived
+  at about **63%**, versus **51%** for 2nd class and only **26%** for 3rd
+  class — reflecting Titanic's "women and children, and higher class,
+  first" evacuation pattern.
+- **Class and sex combined** show the starkest gap: 1st class women survived
+  at nearly **97%**, while 3rd class men survived at only about **16%**.
+- **Fare correlates with class and survival**: 1st class passengers paid a
+  much higher average fare (~$85) than 3rd class (~$14), and higher fares
+  were positively correlated with survival.
+- **Travelling with family improved survival odds**: passengers travelling
+  alone survived at about **34%**, compared to **51%** for those travelling
+  with family — though very large families also saw lower survival, likely
+  due to difficulty staying together while evacuating.
+- **Having a recorded cabin number was associated with much higher
+  survival** (~66% vs ~33%), which is likely a proxy for higher-class,
+  higher-deck accommodations that were closer to the lifeboats.
+- **Port of embarkation** showed some correlation with survival (Cherbourg
+  passengers had the highest survival rate, ~58%), largely because a higher
+  proportion of Cherbourg passengers travelled in 1st class.
+
+## 5. How to Run
+
+```bash
+pip install pandas numpy
+python analysis.py
+```
+
+This will print the full cleaning, statistics, and EDA output to the
+console and write `titanic_cleaned.csv` to the project directory.
+
+## 6. Files in this Project
+
+```
+part_c_mini_project/
+├── analysis.py            # Main data analysis script
+├── titanic.csv             # Raw dataset
+├── titanic_cleaned.csv      # Cleaned dataset (generated by running analysis.py)
+└── README.md               # This file
+```
